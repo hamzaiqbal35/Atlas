@@ -27,10 +27,16 @@ export default function Home() {
       <HudVisibilityToggle />
 
       <main id="main-scroll-container" className="flex flex-col relative pointer-events-none z-10">
+        {/* Cinematic ambient edge vignette for hero legibility & depth */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_70%_45%,transparent_30%,rgba(6,8,12,0.55)_100%)]"
+        />
+
         {/* Section 1: Sun & Hero */}
         <section
           id="section-sun"
-          className="h-screen w-full relative flex flex-col px-6 py-24 md:px-8 md:py-24 justify-between"
+          className="h-screen w-full relative z-10 flex flex-col px-6 py-24 md:px-8 md:py-24 justify-between"
         >
           <HeroText />
         </section>

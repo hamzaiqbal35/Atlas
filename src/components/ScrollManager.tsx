@@ -14,10 +14,14 @@ export function ScrollManager() {
   const setActiveNode = useDataStore((state) => state.setActiveNode);
 
   useEffect(() => {
-    // Initial state: Sun (Dramatic high angle) with Hero unobstructed
+    // Initial state: Sun framed right-of-center so HeroText sits in clean dark space
     const proxy = {
-      x: -15, y: 12, z: 30,
-      tx: 0, ty: 0, tz: 0
+      x: -10,
+      y: 6.5,
+      z: 23,
+      tx: -3.2,
+      ty: -0.3,
+      tz: 0,
     };
 
     setCameraPosition([proxy.x, proxy.y, proxy.z]);
@@ -29,7 +33,7 @@ export function ScrollManager() {
         trigger: "#main-scroll-container",
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.8,
+        scrub: 0.85,
         onLeaveBack: () => {
           setActiveNode(null);
         },
@@ -54,47 +58,47 @@ export function ScrollManager() {
         else if (p < 9.5) setActiveNode("uranus");
         else if (p < 10.5) setActiveNode("neptune");
         else setActiveNode("pluto");
-      }
+      },
     });
 
     const ease = "power2.inOut";
 
-    // 1. Move to Mercury (Dive down below ecliptic)
-    tl.to(proxy, { x: 32, y: -2, z: 3, tx: 30, ty: 0, tz: 0, duration: 1, ease });
+    // 1. Mercury (Dive below ecliptic, framed clear of left HUD)
+    tl.to(proxy, { x: 32, y: -1.8, z: 3.2, tx: 29.5, ty: 0, tz: 0, duration: 1, ease });
 
-    // 2. Move to Venus (Swoop up and around to the back)
-    tl.to(proxy, { x: 55, y: 5, z: -8, tx: 60, ty: 0, tz: 0, duration: 1, ease });
+    // 2. Venus (Swoop up and around)
+    tl.to(proxy, { x: 56, y: 4.2, z: -7.5, tx: 60.4, ty: 0, tz: 0, duration: 1, ease });
 
-    // 3. Move to Earth (Swing to front, medium height)
-    tl.to(proxy, { x: 90, y: 2, z: 12, tx: 90, ty: 0, tz: 0, duration: 1, ease });
+    // 3. Earth (Lit crescent + atmospheric limb, offset right-of-center)
+    tl.to(proxy, { x: 88, y: 1.8, z: 10.5, tx: 88.8, ty: 0, tz: 0, duration: 1, ease });
 
-    // 4. Move to Moon (Tight close-up from below)
-    tl.to(proxy, { x: 96, y: -1.5, z: 3, tx: 96, ty: 0, tz: 0, duration: 1, ease });
+    // 4. Moon (Tight close-up)
+    tl.to(proxy, { x: 96, y: -1.4, z: 3.2, tx: 95.8, ty: 0, tz: 0, duration: 1, ease });
 
-    // 5. Move to Mars (Above and from the left)
-    tl.to(proxy, { x: 115, y: 4, z: 8, tx: 120, ty: 0, tz: 0, duration: 1, ease });
+    // 5. Mars (Elevated sweep)
+    tl.to(proxy, { x: 116, y: 3.4, z: 7.5, tx: 119.2, ty: 0, tz: 0, duration: 1, ease });
 
-    // 6. Move to Asteroid Belt (High sweeping view)
+    // 6. Asteroid Belt (Sweeping orbital vista)
     tl.to(proxy, { x: 150, y: 18, z: 25, tx: 150, ty: 0, tz: 0, duration: 1, ease });
 
-    // 7. Move to Jupiter (Drop low to emphasize size)
-    tl.to(proxy, { x: 180, y: -8, z: 22, tx: 190, ty: 0, tz: 0, duration: 1, ease });
+    // 7. Jupiter (Angled slightly back from +X so Saturn never photobombs the right edge)
+    tl.to(proxy, { x: 196.5, y: -2.6, z: 17, tx: 188.2, ty: -0.2, tz: 0, duration: 1, ease });
 
-    // 8. Move to Saturn (Fly slightly past and look back at rings)
-    tl.to(proxy, { x: 236, y: 8, z: 16, tx: 230, ty: 0, tz: 0, duration: 1, ease });
+    // 8. Saturn (Fly slightly past and look back across the 45k-stone ring plane)
+    tl.to(proxy, { x: 235, y: 7.5, z: 17, tx: 228.5, ty: 0, tz: 0, duration: 1, ease });
 
-    // 9. Move to Uranus (Go to the dark side, below)
-    tl.to(proxy, { x: 270, y: -5, z: -15, tx: 270, ty: 0, tz: 0, duration: 1, ease });
+    // 9. Uranus (Dark-side crescent below)
+    tl.to(proxy, { x: 271, y: -4.5, z: -14.5, tx: 270.8, ty: 0, tz: 0, duration: 1, ease });
 
-    // 10. Move to Neptune (Back to front, slightly elevated)
-    tl.to(proxy, { x: 305, y: 6, z: 14, tx: 310, ty: 0, tz: 0, duration: 1, ease });
+    // 10. Neptune (Elevated approach)
+    tl.to(proxy, { x: 306, y: 5.2, z: 13.5, tx: 309.2, ty: 0, tz: 0, duration: 1, ease });
 
-    // 11. Move to Pluto (Intimate close-up, slightly behind)
-    tl.to(proxy, { x: 343, y: 1, z: 4, tx: 340, ty: 0, tz: 0, duration: 1, ease });
+    // 11. Pluto (Intimate close-up)
+    tl.to(proxy, { x: 343, y: 1, z: 4, tx: 339.8, ty: 0, tz: 0, duration: 1, ease });
 
     return () => {
       tl.kill();
-      ScrollTrigger.getAll().forEach(t => t.kill());
+      ScrollTrigger.getAll().forEach((t) => t.kill());
     };
   }, [setCameraPosition, setCameraTarget, setActiveNode]);
 

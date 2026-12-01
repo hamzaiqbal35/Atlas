@@ -2,7 +2,8 @@
 
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Suspense, startTransition, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
+import * as THREE from "three";
 import { Earth } from "./Earth";
 import { Moon } from "./Moon";
 import { Mars } from "./Mars";
@@ -21,44 +22,45 @@ import { useTheme } from "next-themes";
 
 export function Scene() {
   const { theme } = useTheme();
-  const [dpr, setDpr] = useState(1);
-  const [mountSystemBodies, setMountSystemBodies] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      startTransition(() => setMountSystemBodies(true));
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const [dpr, setDpr] = useState(1.25);
 
   return (
     <div className="fixed inset-0 z-[-1] bg-background">
-      <Canvas dpr={dpr} gl={{ powerPreference: "high-performance", antialias: false, alpha: false }}>
-        <PerformanceMonitor onIncline={() => setDpr(1.5)} onDecline={() => setDpr(1)} />
+      <Canvas
+        dpr={dpr}
+        shadows
+        gl={{
+          powerPreference: "high-performance",
+          antialias: true,
+          alpha: false,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.06,
+        }}
+      >
+        <PerformanceMonitor onIncline={() => setDpr(1.75)} onDecline={() => setDpr(1)} />
         <CameraSystem />
 
-        {/* Lighting */}
-        <ambientLight intensity={0.2} />
-        <directionalLight position={[5, 3, 5]} intensity={1.5} />
+        {/* Cinematic 3-point Solar System Lighting */}
+        <hemisphereLight args={["#9db6ff", "#07090e", 0.22]} />
+        <directionalLight position={[-18, 6, 14]} intensity={2.2} color="#fff2d9" />
+        <directionalLight position={[14, -4, -12]} intensity={0.42} color="#4d79ff" />
 
         <Stars theme={theme} />
         <Sun />
 
-        {mountSystemBodies && (
-          <Suspense fallback={null}>
-            <Mercury />
-            <Venus />
-            <Earth />
-            <Moon />
-            <Mars />
-            <AsteroidBelt />
-            <Jupiter />
-            <Saturn />
-            <Uranus />
-            <Neptune />
-            <Pluto />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <Mercury />
+          <Venus />
+          <Earth />
+          <Moon />
+          <Mars />
+          <AsteroidBelt />
+          <Jupiter />
+          <Saturn />
+          <Uranus />
+          <Neptune />
+          <Pluto />
+        </Suspense>
       </Canvas>
     </div>
   );

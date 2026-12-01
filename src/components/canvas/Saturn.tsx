@@ -59,7 +59,7 @@ function AsteroidRing({
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined as unknown as THREE.BufferGeometry, undefined as unknown as THREE.Material, count]}>
+    <instancedMesh ref={meshRef} args={[undefined as unknown as THREE.BufferGeometry, undefined as unknown as THREE.Material, count]} castShadow receiveShadow frustumCulled={false}>
       <dodecahedronGeometry args={[1, 0]} />
       <meshStandardMaterial color={color} roughness={0.9} metalness={0.1} />
     </instancedMesh>
@@ -149,10 +149,10 @@ export function Saturn() {
 
       {/* Rings made of stones */}
       <group rotation={[-Math.PI / 2, 0, 0]}>
-        <AsteroidRing innerRadius={4.5} outerRadius={5.8} count={1000} color="#bfa881" speed={0.15} stoneSize={0.055} />
-        <AsteroidRing innerRadius={5.8} outerRadius={8.2} count={2400} color="#d9cca8" speed={0.12} stoneSize={0.07} />
+        <AsteroidRing innerRadius={4.5} outerRadius={5.8} count={8000} color="#bfa881" speed={0.15} stoneSize={0.03} />
+        <AsteroidRing innerRadius={5.8} outerRadius={8.2} count={22000} color="#d9cca8" speed={0.12} stoneSize={0.04} />
         {/* Cassini Division Gap between 8.2 and 8.6 */}
-        <AsteroidRing innerRadius={8.6} outerRadius={10.5} count={1400} color="#c7ba98" speed={0.08} stoneSize={0.06} />
+        <AsteroidRing innerRadius={8.6} outerRadius={10.5} count={15000} color="#c7ba98" speed={0.08} stoneSize={0.035} />
       </group>
       
       {/* Moon - Titan */}

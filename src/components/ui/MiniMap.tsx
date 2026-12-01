@@ -62,7 +62,7 @@ export function MiniMap() {
     <nav
       ref={scrollRef}
       aria-label="Solar System Ephemeris Map"
-      className="fixed bottom-4 left-4 right-4 md:bottom-6 md:left-8 md:right-auto bg-[#13161C]/95 border border-white/10 rounded-md px-4 py-3 flex flex-col gap-2 pointer-events-auto z-40 overflow-x-auto hide-scrollbar md:max-w-none shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+      className="fixed bottom-4 left-4 right-4 md:bottom-6 md:left-8 md:right-auto bg-[#0D1016]/78 backdrop-blur-xl border border-white/[0.09] rounded-md px-4 py-3 flex flex-col gap-2 pointer-events-auto z-40 overflow-x-auto hide-scrollbar md:max-w-none shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]"
     >
       <div className="flex items-center justify-between gap-4 sticky left-0">
         <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#949BA6]">
@@ -110,7 +110,7 @@ export function MiniMap() {
                     body.isDiamond ? "rounded-[2px] rotate-45" : "rounded-full"
                   } border transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#E2A03F] border-[#E2A03F] ring-2 ring-[#E2A03F]/30"
+                      ? "bg-[#E2A03F] border-[#E2A03F] ring-2 ring-[#E2A03F]/30 shadow-[0_0_12px_rgba(226,160,63,0.65)]"
                       : "bg-[#0B0D10] border-white/35 group-hover:border-[#F0F2F5]"
                   }`}
                 />

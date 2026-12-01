@@ -33,10 +33,10 @@ export function HudVisibilityToggle() {
       <button
         type="button"
         onClick={toggleTelemetry}
-        className={`flex items-center gap-2 px-3 py-2 rounded-md border text-xs font-medium transition-colors duration-150 cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.4)] ${
+        className={`flex items-center gap-2 px-3 py-2 rounded-md border text-xs font-medium transition-colors duration-150 cursor-pointer backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] ${
           isTelemetryVisible
-            ? "bg-[#13161C]/95 border-white/10 hover:border-white/25 text-[#949BA6] hover:text-[#F0F2F5]"
-            : "bg-[#13161C]/95 border-[#E2A03F]/60 hover:border-[#E2A03F] text-[#E2A03F]"
+            ? "bg-[#0D1016]/78 border-white/[0.09] hover:border-white/25 text-[#949BA6] hover:text-[#F0F2F5]"
+            : "bg-[#0D1016]/78 border-[#E2A03F]/60 hover:border-[#E2A03F] text-[#E2A03F]"
         }`}
         title="Toggle planet telemetry cards (Shortcut: V)"
         aria-label={isTelemetryVisible ? "Hide telemetry cards" : "Show telemetry cards"}

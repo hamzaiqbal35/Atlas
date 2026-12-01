@@ -31,11 +31,11 @@ export function InfoPanel() {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -16 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed left-4 right-4 top-20 bottom-24 md:left-8 md:right-auto md:top-24 md:bottom-28 md:w-[340px] z-40 pointer-events-none flex flex-col justify-end md:justify-start"
+          className="fixed left-4 right-4 top-20 bottom-[132px] md:left-8 md:right-auto md:top-24 md:bottom-[136px] md:w-[344px] z-40 pointer-events-none flex flex-col justify-end md:justify-start"
         >
           <div
             data-lenis-prevent="true"
-            className={`w-full pointer-events-auto bg-[#13161C]/95 border border-white/10 rounded-md p-5 md:p-6 shadow-[0_16px_40px_rgba(0,0,0,0.55)] flex flex-col hide-scrollbar transition-[max-height] duration-200 relative overscroll-contain ${
+            className={`w-full pointer-events-auto bg-[#0D1016]/78 backdrop-blur-xl border border-white/[0.09] rounded-md p-4 md:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col hide-scrollbar transition-[max-height] duration-200 relative overscroll-contain ${
               isCollapsed
                 ? "max-h-28 overflow-hidden md:max-h-full md:h-full md:overflow-y-auto"
                 : "h-full overflow-y-auto"
@@ -83,56 +83,56 @@ export function InfoPanel() {
               transition={{ duration: 0.16, ease: "easeOut" }}
               className="flex-1 flex flex-col"
             >
-              <h2 className="font-display text-4xl font-normal tracking-[-0.02em] text-[#F0F2F5] leading-none">
+              <h2 className="font-display text-3xl md:text-[34px] font-normal tracking-[-0.02em] text-[#F0F2F5] leading-none">
                 {activeNode.name}
               </h2>
-              <p className="text-sm text-[#C8CDD5] font-medium mt-1.5">
+              <p className="text-sm text-[#C8CDD5] font-medium mt-1">
                 {activeNode.tagline}
               </p>
 
-              <p className="text-[#949BA6] text-sm leading-relaxed mt-3 pb-4 border-b border-white/10">
+              <p className="text-[#949BA6] text-[13px] leading-relaxed mt-2.5 pb-3.5 border-b border-white/10">
                 {activeNode.description}
               </p>
 
               {/* Hairline-divided 2x2 Architectural Telemetry Grid */}
               {celestialData && (
-                <div className="mt-4 grid grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-sm overflow-hidden">
-                  <div className="bg-[#0E1116] p-3">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-1">
+                <div className="mt-3.5 grid grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-sm overflow-hidden">
+                  <div className="bg-[#0B0E13]/90 p-2.5">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-0.5">
                       Mass (kg)
                     </div>
-                    <div className="font-telemetry text-sm text-[#F0F2F5]">
+                    <div className="font-telemetry text-xs md:text-[13px] text-[#F0F2F5]">
                       {celestialData.mass
                         ? `${celestialData.mass.massValue} × 10^${celestialData.mass.massExponent}`
                         : "N/A"}
                     </div>
                   </div>
 
-                  <div className="bg-[#0E1116] p-3">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-1">
+                  <div className="bg-[#0B0E13]/90 p-2.5">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-0.5">
                       Gravity (m/s²)
                     </div>
-                    <div className="font-telemetry text-sm text-[#F0F2F5]">
+                    <div className="font-telemetry text-xs md:text-[13px] text-[#F0F2F5]">
                       {celestialData.gravity || "N/A"}
                     </div>
                   </div>
 
-                  <div className="bg-[#0E1116] p-3">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-1">
+                  <div className="bg-[#0B0E13]/90 p-2.5">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-0.5">
                       Radius (km)
                     </div>
-                    <div className="font-telemetry text-sm text-[#F0F2F5]">
+                    <div className="font-telemetry text-xs md:text-[13px] text-[#F0F2F5]">
                       {celestialData.meanRadius
                         ? celestialData.meanRadius.toLocaleString()
                         : "N/A"}
                     </div>
                   </div>
 
-                  <div className="bg-[#0E1116] p-3">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-1">
+                  <div className="bg-[#0B0E13]/90 p-2.5">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#949BA6] mb-0.5">
                       Mean Temp (K)
                     </div>
-                    <div className="font-telemetry text-sm text-[#F0F2F5]">
+                    <div className="font-telemetry text-xs md:text-[13px] text-[#F0F2F5]">
                       {celestialData.avgTemp || "N/A"}
                     </div>
                   </div>

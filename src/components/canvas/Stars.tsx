@@ -152,7 +152,7 @@ export function Stars({ theme }: { theme?: string }) {
 
   const { geometry, uniforms } = useMemo(() => {
     const rand = createRng(42019);
-    const totalStars = 7000;
+    const totalStars = 14000;
 
     const positions = new Float32Array(totalStars * 3);
     const colors = new Float32Array(totalStars * 3);
