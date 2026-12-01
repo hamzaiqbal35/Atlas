@@ -1,9 +1,19 @@
 import { getCelestialBody } from "@/lib/api";
 import { knowledgeGraph } from "@/data/knowledgeGraph";
 import { detailedEncyclopedia } from "@/data/detailedEncyclopedia";
-import { getMoonById, resolveBodyId } from "@/data/moonsCatalog";
+import { getMoonById, MOON_ALIASES, resolveBodyId } from "@/data/moonsCatalog";
 import { notFound } from "next/navigation";
 import { BodyDetailClient } from "./BodyDetailClient";
+
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const ids = new Set<string>([
+    ...Object.keys(knowledgeGraph),
+    ...Object.keys(MOON_ALIASES),
+  ]);
+  return Array.from(ids).map((id) => ({ id }));
+}
 
 interface PageProps {
   params: Promise<{

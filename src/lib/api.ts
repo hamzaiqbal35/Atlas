@@ -46,6 +46,8 @@ export async function getCelestialBody(id: string): Promise<SolarSystemBody | nu
 
   try {
     const res = await fetch(`${BASE_URL}/bodies/${normalizedId}`, { 
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(3000),
       headers: {
         "Authorization": `Bearer ${process.env.NEXT_PUBLIC_SOLAR_API_KEY}`
       }
