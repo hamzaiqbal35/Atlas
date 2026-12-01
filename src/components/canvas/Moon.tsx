@@ -22,7 +22,7 @@ export function Moon() {
   const meshRef = useRef<THREE.Mesh>(null);
   
   // Use a high-quality local image for Moon texture
-  const colorMap = useTexture("/moon_texture.png");
+  const colorMap = useTexture("/moon_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

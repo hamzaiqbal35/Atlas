@@ -22,7 +22,7 @@ export function Mars() {
   const meshRef = useRef<THREE.Mesh>(null);
   
   // Use generated Mars texture
-  const colorMap = useTexture("/mars_texture.png");
+  const colorMap = useTexture("/mars_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

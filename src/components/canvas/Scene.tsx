@@ -1,8 +1,8 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { PerformanceMonitor, Preload } from "@react-three/drei";
-import { Suspense, useState } from "react";
+import { PerformanceMonitor } from "@react-three/drei";
+import { Suspense, startTransition, useEffect, useState } from "react";
 import { Earth } from "./Earth";
 import { Moon } from "./Moon";
 import { Mars } from "./Mars";
@@ -21,36 +21,44 @@ import { useTheme } from "next-themes";
 
 export function Scene() {
   const { theme } = useTheme();
-  const [dpr, setDpr] = useState(1); // Start at 1 for fast initial load
-  
+  const [dpr, setDpr] = useState(1);
+  const [mountSystemBodies, setMountSystemBodies] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      startTransition(() => setMountSystemBodies(true));
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className="fixed inset-0 z-[-1] bg-background">
-      <Canvas dpr={dpr} gl={{ powerPreference: 'high-performance', antialias: false, alpha: false }}>
+      <Canvas dpr={dpr} gl={{ powerPreference: "high-performance", antialias: false, alpha: false }}>
         <PerformanceMonitor onIncline={() => setDpr(1.5)} onDecline={() => setDpr(1)} />
         <CameraSystem />
-        
+
         {/* Lighting */}
         <ambientLight intensity={0.2} />
         <directionalLight position={[5, 3, 5]} intensity={1.5} />
-        
+
         <Stars theme={theme} />
-        
-        {/* Suspense is needed when using useTexture to load images */}
-        <Suspense fallback={null}>
-          <Sun />
-          <Mercury />
-          <Venus />
-          <Earth />
-          <Moon />
-          <Mars />
-          <AsteroidBelt />
-          <Jupiter />
-          <Saturn />
-          <Uranus />
-          <Neptune />
-          <Pluto />
-        </Suspense>
-        <Preload all />
+        <Sun />
+
+        {mountSystemBodies && (
+          <Suspense fallback={null}>
+            <Mercury />
+            <Venus />
+            <Earth />
+            <Moon />
+            <Mars />
+            <AsteroidBelt />
+            <Jupiter />
+            <Saturn />
+            <Uranus />
+            <Neptune />
+            <Pluto />
+          </Suspense>
+        )}
       </Canvas>
     </div>
   );

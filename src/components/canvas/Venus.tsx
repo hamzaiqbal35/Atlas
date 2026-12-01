@@ -21,7 +21,7 @@ export function Venus() {
 
   const meshRef = useRef<THREE.Mesh>(null);
   
-  const colorMap = useTexture("/venus_texture.png");
+  const colorMap = useTexture("/venus_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

@@ -21,7 +21,7 @@ export function Uranus() {
 
   const meshRef = useRef<THREE.Mesh>(null);
   
-  const colorMap = useTexture("/uranus_texture.png");
+  const colorMap = useTexture("/uranus_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

@@ -10,19 +10,20 @@ function PlanetSphere({ body, radius = 2 }: { body: string; radius?: number }) {
   
   // Use a generic texture mapping
   const textureMap: Record<string, string> = {
-    sun: "/sun_texture.png",
-    mercury: "/mercury_texture.png",
-    venus: "/venus_texture.png",
-    earth: "/earth_texture.png",
-    mars: "/mars_texture.png",
-    jupiter: "/jupiter_texture.png",
-    saturn: "/saturn_texture.jpg",
-    uranus: "/uranus_texture.png",
-    neptune: "/neptune_texture.png",
-    pluto: "/pluto_texture.png",
+    sun: "/sun_texture.webp",
+    mercury: "/mercury_texture.webp",
+    venus: "/venus_texture.webp",
+    earth: "/earth_texture.webp",
+    mars: "/mars_texture.webp",
+    jupiter: "/jupiter_texture.webp",
+    saturn: "/saturn_texture.webp",
+    uranus: "/uranus_texture.webp",
+    neptune: "/neptune_texture.webp",
+    pluto: "/pluto_texture.webp",
+    luna: "/moon_texture.webp",
   };
 
-  const textureUrl = textureMap[body.toLowerCase()] || `/${body.toLowerCase()}_texture.png`;
+  const textureUrl = textureMap[body.toLowerCase()] || `/${body.toLowerCase()}_texture.webp`;
   const bodySpecs: Record<string, { speed: number, tilt: number }> = {
     sun: { speed: 0.05, tilt: 0.12 },
     mercury: { speed: 0.05, tilt: 0.001 },
@@ -60,7 +61,7 @@ function PlanetSphere({ body, radius = 2 }: { body: string; radius?: number }) {
 }
 
 function SaturnRings({ radius = 2 }: { radius?: number }) {
-  const ringMap = useTexture("/saturn_ring_texture.png");
+  const ringMap = useTexture("/saturn_ring_texture.webp");
   const geometryRef = useRef<THREE.RingGeometry>(null);
   const innerRadius = radius * 1.2;
   const outerRadius = radius * 2.2;

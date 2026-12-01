@@ -11,7 +11,7 @@ export function Earth() {
   
   
   // Use a high-quality local image for Earth texture
-  const colorMap = useTexture("/earth_texture.png");
+  const colorMap = useTexture("/earth_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

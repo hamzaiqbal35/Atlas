@@ -38,7 +38,7 @@ export function Jupiter() {
   const planetRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   
-  const rawTexture = useTexture("/jupiter_texture.png");
+  const rawTexture = useTexture("/jupiter_texture.webp");
   const colorMap = useMemo(() => {
     const texture = rawTexture.clone();
     texture.wrapS = THREE.RepeatWrapping;

@@ -118,7 +118,7 @@ const milkyWayFragmentShader = /* glsl */ `
   float fbm(vec3 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
       p *= 2.03;
       a *= 0.5;
@@ -127,6 +127,10 @@ const milkyWayFragmentShader = /* glsl */ `
   }
 
   void main() {
+    if (abs(vDir.y) > 0.55) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
     // Faint galactic plane glow + dark dust rifts
     float plane = exp(-pow(vDir.y * 5.2, 2.0));
     float clouds = fbm(vDir * 3.8);
@@ -148,7 +152,7 @@ export function Stars({ theme }: { theme?: string }) {
 
   const { geometry, uniforms } = useMemo(() => {
     const rand = createRng(42019);
-    const totalStars = 14000;
+    const totalStars = 7000;
 
     const positions = new Float32Array(totalStars * 3);
     const colors = new Float32Array(totalStars * 3);

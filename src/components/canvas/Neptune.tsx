@@ -21,7 +21,7 @@ export function Neptune() {
 
   const meshRef = useRef<THREE.Mesh>(null);
   
-  const colorMap = useTexture("/neptune_texture.png");
+  const colorMap = useTexture("/neptune_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

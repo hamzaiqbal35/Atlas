@@ -76,7 +76,7 @@ const noiseShader = `
     float v = 0.0;
     float a = 0.5;
     vec3 shift = vec3(100.0);
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 3; ++i) {
       v += a * snoise(x);
       x = x * 2.0 + shift;
       a *= 0.5;
@@ -290,7 +290,7 @@ export function Sun() {
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
       >
-        <sphereGeometry args={[5, 128, 128]} />
+        <sphereGeometry args={[5, 64, 64]} />
         <shaderMaterial 
           ref={sunMatRef}
           vertexShader={vertexShader}
@@ -301,7 +301,7 @@ export function Sun() {
       
       {/* Outer Glow / Corona Effect */}
       <mesh ref={coronaRef}>
-        <sphereGeometry args={[6.8, 64, 64]} />
+        <sphereGeometry args={[6.8, 40, 40]} />
         <shaderMaterial 
           ref={coronaMatRef}
           vertexShader={coronaVertexShader}

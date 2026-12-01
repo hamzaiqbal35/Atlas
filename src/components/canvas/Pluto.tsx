@@ -21,7 +21,7 @@ export function Pluto() {
 
   const meshRef = useRef<THREE.Mesh>(null);
   
-  const colorMap = useTexture("/pluto_texture.png");
+  const colorMap = useTexture("/pluto_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

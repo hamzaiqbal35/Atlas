@@ -24,6 +24,8 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { OmniSearch } from "@/components/OmniSearch";
 import { GlobalNavigation } from "@/components/ui/GlobalNavigation";
 import { getSiteUrl } from "@/lib/site-url";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 
 const siteUrl = getSiteUrl();
 const siteTitle = "Atlas – Interactive 3D Solar System & Space Exploration";
@@ -168,6 +170,8 @@ export default function RootLayout({
             {children}
           </div>
         </SmoothScroll>
+        <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );

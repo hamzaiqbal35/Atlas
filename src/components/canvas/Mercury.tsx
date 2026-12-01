@@ -21,7 +21,7 @@ export function Mercury() {
 
   const meshRef = useRef<THREE.Mesh>(null);
   
-  const colorMap = useTexture("/mercury_texture.png");
+  const colorMap = useTexture("/mercury_texture.webp");
 
   useFrame((state, delta) => {
     if (meshRef.current) {

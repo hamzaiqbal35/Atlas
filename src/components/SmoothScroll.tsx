@@ -35,17 +35,22 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
     
-    // Observe body height changes to prevent Lenis from getting stuck
+    // Observe body height changes inside rAF to avoid synchronous forced reflows
+    let rafId = 0;
     const resizeObserver = new ResizeObserver(() => {
-      lenis.resize();
-      ScrollTrigger.refresh();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        lenis.resize();
+        ScrollTrigger.refresh();
+      });
     });
-    
+
     if (document.body) {
       resizeObserver.observe(document.body);
     }
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       gsap.ticker.remove(updateTicker);
       resizeObserver.disconnect();
       lenis.destroy();
