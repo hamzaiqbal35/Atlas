@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
 import './StaggeredMenu.css';
 
 export interface StaggeredMenuItem {
@@ -491,7 +492,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                     <span className="sm-panel-itemLabel sm-anim-element">
                       {it.label}
                       {it.children && it.children.length > 0 && (
-                        <span className={`sm-panel-chevron ${expandedItems[it.label] ? 'expanded' : ''}`}>▼</span>
+                        <span className={`sm-panel-chevron ${expandedItems[it.label] ? 'expanded' : ''}`}>
+                          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                        </span>
                       )}
                     </span>
                   </Link>

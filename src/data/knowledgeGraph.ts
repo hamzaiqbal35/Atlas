@@ -1,3 +1,5 @@
+import { MOONS_CATALOG } from "./moonsCatalog";
+
 export type EntityCategory = 
   | 'The Universe' | 'Space-Time' | 'Fundamental Physics' | 'Matter' 
   | 'Elementary Particles' | 'Atoms & Chemistry' | 'Cosmology' 
@@ -254,3 +256,25 @@ export const knowledgeGraph: Record<string, GraphNode> = {
     hasPhysicalLocation: false,
   }
 };
+
+for (const moon of MOONS_CATALOG) {
+  if (!knowledgeGraph[moon.id]) {
+    knowledgeGraph[moon.id] = {
+      id: moon.id,
+      name: moon.name,
+      category: "Natural Satellites",
+      tagline: moon.tagline,
+      description: moon.description,
+      relatedIds: moon.relatedIds,
+      hasPhysicalLocation: moon.has3DModel,
+      stats: {
+        gravity: moon.telemetry.gravity,
+        radius: `${moon.telemetry.meanRadius.toLocaleString()} km`,
+        temperature: `${(moon.telemetry.avgTemp - 273.15).toFixed(0)}°C`,
+      },
+      timeline: moon.timeline,
+    };
+  }
+}
+
+knowledgeGraph.moon = knowledgeGraph.luna;

@@ -1,20 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-mono",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-display",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 import { DynamicScene as Scene } from "@/components/canvas/DynamicScene";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { CustomCursor } from "@/components/ui/CustomCursor";
 import { OmniSearch } from "@/components/OmniSearch";
 import { GlobalNavigation } from "@/components/ui/GlobalNavigation";
 import { getSiteUrl } from "@/lib/site-url";
@@ -25,7 +31,7 @@ const siteDescription =
   "Explore the solar system in interactive 3D with Atlas. Discover planets, moons, orbits, and celestial physics through an immersive, real-time cosmic journey.";
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#0B0D10",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -144,7 +150,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${ibmPlexMono.variable} ${newsreader.variable} h-full antialiased dark`}
       suppressHydrationWarning
     >
       <head>
@@ -154,7 +160,6 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-transparent">
-        <CustomCursor />
         <OmniSearch />
         <GlobalNavigation />
         <SmoothScroll>

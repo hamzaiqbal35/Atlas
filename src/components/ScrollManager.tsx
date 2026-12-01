@@ -11,11 +11,10 @@ gsap.registerPlugin(ScrollTrigger);
 export function ScrollManager() {
   const setCameraPosition = useCameraStore((state) => state.setCameraPosition);
   const setCameraTarget = useCameraStore((state) => state.setCameraTarget);
-    const setActiveNode = useDataStore((state) => state.setActiveNode);
+  const setActiveNode = useDataStore((state) => state.setActiveNode);
 
-    useEffect(() => {
-      // A proxy object to hold values that GSAP will tween
-      // Initial state: Sun (Dramatic high angle)
+  useEffect(() => {
+    // Initial state: Sun (Dramatic high angle) with Hero unobstructed
     const proxy = {
       x: -15, y: 12, z: 30,
       tx: 0, ty: 0, tz: 0
@@ -23,26 +22,27 @@ export function ScrollManager() {
 
     setCameraPosition([proxy.x, proxy.y, proxy.z]);
     setCameraTarget([proxy.tx, proxy.ty, proxy.tz]);
-    setActiveNode("sun");
+    setActiveNode(null);
 
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: "#main-scroll-container",
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.8, // Snappy & silky smooth scrubbing
+        scrub: 0.8,
         onLeaveBack: () => {
-          setActiveNode("sun");
+          setActiveNode(null);
         },
       },
       onUpdate: function () {
         setCameraPosition([proxy.x, proxy.y, proxy.z]);
         setCameraTarget([proxy.tx, proxy.ty, proxy.tz]);
-        
+
         const progress = this.progress();
         const p = progress * 11;
-        
-        if (p < 0.5) setActiveNode("sun");
+
+        if (p < 0.08) setActiveNode(null);
+        else if (p < 0.5) setActiveNode("sun");
         else if (p < 1.5) setActiveNode("mercury");
         else if (p < 2.5) setActiveNode("venus");
         else if (p < 3.5) setActiveNode("earth");
@@ -64,16 +64,16 @@ export function ScrollManager() {
 
     // 2. Move to Venus (Swoop up and around to the back)
     tl.to(proxy, { x: 55, y: 5, z: -8, tx: 60, ty: 0, tz: 0, duration: 1, ease });
-    
+
     // 3. Move to Earth (Swing to front, medium height)
     tl.to(proxy, { x: 90, y: 2, z: 12, tx: 90, ty: 0, tz: 0, duration: 1, ease });
-    
+
     // 4. Move to Moon (Tight close-up from below)
     tl.to(proxy, { x: 96, y: -1.5, z: 3, tx: 96, ty: 0, tz: 0, duration: 1, ease });
 
     // 5. Move to Mars (Above and from the left)
     tl.to(proxy, { x: 115, y: 4, z: 8, tx: 120, ty: 0, tz: 0, duration: 1, ease });
-    
+
     // 6. Move to Asteroid Belt (High sweeping view)
     tl.to(proxy, { x: 150, y: 18, z: 25, tx: 150, ty: 0, tz: 0, duration: 1, ease });
 

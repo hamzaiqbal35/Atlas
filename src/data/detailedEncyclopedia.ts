@@ -1,3 +1,5 @@
+import { MOONS_CATALOG } from "./moonsCatalog";
+
 export interface SectionContent {
   text: string[];
   imageUrl?: string;
@@ -667,3 +669,20 @@ export const detailedEncyclopedia: Record<string, DetailedEncyclopedia> = {
     ]
   }
 };
+
+for (const moon of MOONS_CATALOG) {
+  if (!detailedEncyclopedia[moon.id]) {
+    detailedEncyclopedia[moon.id] = {
+      id: moon.id,
+      sections: {
+        overview: { text: moon.sections.overview },
+        composition: { text: moon.sections.composition },
+        orbit: { text: moon.sections.orbit },
+        exploration: { text: moon.sections.exploration },
+      },
+      gallery: [],
+    };
+  }
+}
+
+detailedEncyclopedia.moon = detailedEncyclopedia.luna;

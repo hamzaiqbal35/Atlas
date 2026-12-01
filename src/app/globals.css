@@ -3,47 +3,46 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 14.5%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 14.5%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 14.5%;
-    --primary: 0 0% 20.5%;
-    --primary-foreground: 0 0% 98.5%;
-    --secondary: 0 0% 97%;
-    --secondary-foreground: 0 0% 20.5%;
-    --muted: 0 0% 97%;
-    --muted-foreground: 0 0% 55.6%;
-    --accent: 0 0% 97%;
-    --accent-foreground: 0 0% 20.5%;
-    --destructive: 0 84.2% 60.2%;
-    --border: 0 0% 92.2%;
-    --input: 0 0% 92.2%;
-    --ring: 0 0% 70.8%;
-    --radius: 0.625rem;
-  }
-
+  :root,
   .dark {
-    --background: 0 0% 14.5%;
-    --foreground: 0 0% 98.5%;
-    --card: 0 0% 20.5%;
-    --card-foreground: 0 0% 98.5%;
-    --popover: 0 0% 20.5%;
-    --popover-foreground: 0 0% 98.5%;
-    --primary: 0 0% 92.2%;
-    --primary-foreground: 0 0% 20.5%;
-    --secondary: 0 0% 26.9%;
-    --secondary-foreground: 0 0% 98.5%;
-    --muted: 0 0% 26.9%;
-    --muted-foreground: 0 0% 70.8%;
-    --accent: 0 0% 26.9%;
-    --accent-foreground: 0 0% 98.5%;
-    --destructive: 0 62.8% 30.6%;
-    --border: 0 0% 10%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 55.6%;
+    /* Strict 60 / 30 / 10 Obsidian Observatory System */
+    /* 60% Dominant Surface: Matte Obsidian #0B0D10 */
+    --background: 216 19% 5%;
+    --foreground: 216 20% 95%;
+
+    /* 30% Secondary Surface: Deep Observatory Slate #13161C */
+    --card: 220 19% 9%;
+    --card-foreground: 216 20% 95%;
+    --popover: 220 19% 9%;
+    --popover-foreground: 216 20% 95%;
+
+    /* 10% Scientific Accent: Observatory Amber #E2A03F */
+    --primary: 36 74% 57%;
+    --primary-foreground: 216 19% 5%;
+    --accent: 36 74% 57%;
+    --accent-foreground: 216 19% 5%;
+
+    /* Interactive & Muted Roles */
+    --secondary: 220 17% 13%;
+    --secondary-foreground: 216 20% 95%;
+    --muted: 220 17% 13%;
+    --muted-foreground: 216 10% 62%;
+    --destructive: 0 70% 58%;
+    --destructive-foreground: 216 20% 95%;
+
+    /* Crisp Hairlines & Focus Rings */
+    --border: 220 13% 18%;
+    --input: 220 13% 18%;
+    --ring: 36 74% 57%;
+    --radius: 0.375rem;
+
+    /* Semantic CSS Custom Properties */
+    --surface-canvas: #0B0D10;
+    --surface-panel: #13161C;
+    --surface-recessed: #0E1116;
+    --hairline: rgba(255, 255, 255, 0.10);
+    --hairline-strong: rgba(255, 255, 255, 0.18);
+    --accent-amber: #E2A03F;
   }
 }
 
@@ -51,8 +50,39 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--surface-canvas);
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: rgba(226, 160, 63, 0.28);
+    color: #F0F2F5;
+  }
+
+  /* Custom Observatory Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0B0D10;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #282C34;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3A404C;
   }
 }
 
@@ -63,5 +93,20 @@
   }
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  .font-telemetry {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,232 +1,491 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from 'react';
-import Image from 'next/image';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { elements, ElementData } from '@/data/elements';
-import { X, Info, Layers, Zap, Flame } from 'lucide-react';
+import React, { useState, useSyncExternalStore, useEffect } from "react";
+import Image from "next/image";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { elements, ElementData } from "@/data/elements";
+import { X, ArrowUpRight } from "lucide-react";
 
 const emptySubscribe = () => () => {};
+
+function BohrShellDiagram({
+  shells,
+  symbol,
+}: {
+  shells: number[];
+  symbol: string;
+}) {
+  const size = 180;
+  const center = size / 2;
+  const maxRadius = 76;
+  const minRadius = 22;
+  const count = Math.max(shells.length, 1);
+
+  return (
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      className="w-40 h-40 mx-auto block"
+      role="img"
+      aria-label={`Bohr shell electron diagram for ${symbol}: ${shells.join(", ")}`}
+    >
+      <circle
+        cx={center}
+        cy={center}
+        r={11}
+        fill="#13161C"
+        stroke="#E2A03F"
+        strokeWidth="1.2"
+      />
+      <text
+        x={center}
+        y={center + 3.5}
+        textAnchor="middle"
+        fill="#F0F2F5"
+        fontSize="9"
+        fontFamily="monospace"
+        fontWeight="600"
+      >
+        {symbol}
+      </text>
+
+      {shells.map((electrons, shellIdx) => {
+        const radius =
+          count === 1
+            ? (minRadius + maxRadius) / 2
+            : minRadius + (shellIdx / (count - 1)) * (maxRadius - minRadius);
+        const isValence = shellIdx === shells.length - 1;
+
+        return (
+          <g key={shellIdx}>
+            <circle
+              cx={center}
+              cy={center}
+              r={radius}
+              fill="none"
+              stroke={isValence ? "rgba(226,160,63,0.42)" : "rgba(255,255,255,0.14)"}
+              strokeWidth={isValence ? "1" : "0.75"}
+            />
+            {Array.from({ length: electrons }).map((_, eIdx) => {
+              const angle = (eIdx / electrons) * Math.PI * 2 - Math.PI / 2;
+              const cx = center + Math.cos(angle) * radius;
+              const cy = center + Math.sin(angle) * radius;
+              return (
+                <circle
+                  key={eIdx}
+                  cx={cx}
+                  cy={cy}
+                  r={isValence ? 2.4 : 1.8}
+                  fill={isValence ? "#E2A03F" : "#C8CDD5"}
+                />
+              );
+            })}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function getSeriesTopAccent(category: string): string {
+  switch (category) {
+    case "diatomic nonmetal":
+      return "border-t-2 border-t-[#5B9BD5]";
+    case "noble gas":
+      return "border-t-2 border-t-[#9E8FB2]";
+    case "alkali metal":
+      return "border-t-2 border-t-[#D96B52]";
+    case "alkaline earth metal":
+      return "border-t-2 border-t-[#E2A03F]";
+    case "metalloid":
+      return "border-t-2 border-t-[#5FA88E]";
+    case "polyatomic nonmetal":
+      return "border-t-2 border-t-[#6FB1A0]";
+    case "post-transition metal":
+      return "border-t-2 border-t-[#7A9BB8]";
+    case "transition metal":
+      return "border-t-2 border-t-[#8B95A5]";
+    case "lanthanide":
+      return "border-t-2 border-t-[#C78D75]";
+    case "actinide":
+      return "border-t-2 border-t-[#B87A82]";
+    default:
+      return "border-t-2 border-t-white/25";
+  }
+}
 
 export default function PeriodicTable() {
   const [selectedElement, setSelectedElement] = useState<ElementData | null>(null);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'diatomic nonmetal': return 'bg-sky-900/40 border-sky-500/50 text-sky-200';
-      case 'noble gas': return 'bg-purple-900/40 border-purple-500/50 text-purple-200';
-      case 'alkali metal': return 'bg-red-900/40 border-red-500/50 text-red-200';
-      case 'alkaline earth metal': return 'bg-orange-900/40 border-orange-500/50 text-orange-200';
-      case 'metalloid': return 'bg-emerald-900/40 border-emerald-500/50 text-emerald-200';
-      case 'polyatomic nonmetal': return 'bg-teal-900/40 border-teal-500/50 text-teal-200';
-      case 'post-transition metal': return 'bg-blue-900/40 border-blue-500/50 text-blue-200';
-      case 'transition metal': return 'bg-indigo-900/40 border-indigo-500/50 text-indigo-200';
-      case 'lanthanide': return 'bg-pink-900/40 border-pink-500/50 text-pink-200';
-      case 'actinide': return 'bg-rose-900/40 border-rose-500/50 text-rose-200';
-      default: return 'bg-gray-800/40 border-gray-500/50 text-gray-200';
-    }
-  };
+  useEffect(() => {
+    if (!selectedElement) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedElement(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedElement]);
 
   return (
-    <div className="w-full relative mt-8 mb-16 select-none font-sans overflow-x-auto pb-4 custom-scrollbar" data-lenis-prevent="true">
-      <div 
-        className="grid gap-1 md:gap-2 min-w-[800px] w-max mx-auto" 
-        style={{ 
-          gridTemplateColumns: 'repeat(18, minmax(40px, 1fr))',
-          gridTemplateRows: 'repeat(10, minmax(40px, 1fr))'
+    <div
+      className="w-full relative mt-8 mb-14 select-none font-sans overflow-x-auto pb-4"
+      data-lenis-prevent="true"
+    >
+      <div
+        className="grid gap-1 md:gap-1.5 min-w-[820px] w-max mx-auto"
+        style={{
+          gridTemplateColumns: "repeat(18, minmax(42px, 1fr))",
+          gridTemplateRows: "repeat(10, minmax(44px, 1fr))",
         }}
       >
         {elements.map((el) => (
-          <motion.div
+          <button
+            type="button"
             key={el.number}
-            whileHover={{ scale: 1.1, zIndex: 10 }}
-            whileTap={{ scale: 0.95 }}
             onClick={() => setSelectedElement(el)}
-            className={`
-              relative cursor-pointer border rounded-md p-1 md:p-2 flex flex-col justify-between items-center transition-colors
-              ${getCategoryColor(el.category)} hover:shadow-[0_0_15px_rgba(255,255,255,0.3)]
-            `}
+            aria-label={`${el.name}, atomic number ${el.number}`}
+            className={`relative cursor-pointer bg-[#13161C] border border-white/10 hover:border-[#E2A03F] hover:bg-[#1C2028] rounded-sm p-1 md:p-1.5 flex flex-col justify-between items-center transition-colors duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2A03F] ${getSeriesTopAccent(
+              el.category
+            )}`}
             style={{
               gridColumn: el.xpos,
               gridRow: el.ypos,
             }}
           >
-            <div className="w-full flex justify-between text-[8px] md:text-[10px] opacity-70 font-mono">
+            <div className="w-full flex justify-between text-[8px] md:text-[9px] text-[#949BA6] font-telemetry">
               <span>{el.number}</span>
               <span>{el.atomic_mass.toFixed(1)}</span>
             </div>
-            <div className="text-sm md:text-xl font-bold">{el.symbol}</div>
-            <div className="text-[8px] md:text-[10px] truncate w-full text-center">{el.name}</div>
-          </motion.div>
+            <div className="text-sm md:text-lg font-semibold text-[#F0F2F5] leading-none">
+              {el.symbol}
+            </div>
+            <div className="text-[8px] md:text-[9px] text-[#949BA6] truncate w-full text-center">
+              {el.name}
+            </div>
+          </button>
         ))}
       </div>
 
-      {mounted && createPortal(
-        <AnimatePresence>
-          {selectedElement && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-              onClick={() => setSelectedElement(null)}
-            >
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {selectedElement && (
               <motion.div
-                initial={{ scale: 0.9, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.9, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto text-white shadow-2xl flex flex-col md:flex-row"
-                data-lenis-prevent="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="fixed inset-0 z-[9999] flex items-center justify-center p-4 md:p-6 bg-[#0B0D10]/85 backdrop-blur-sm"
+                onClick={() => setSelectedElement(null)}
               >
-              {/* Sidebar with basic element block */}
-              <div className={`p-8 md:w-1/3 flex flex-col items-center justify-center ${getCategoryColor(selectedElement.category).split(' ')[0]} bg-opacity-20 border-b md:border-b-0 md:border-r border-zinc-700`}>
-                <div className={`w-40 h-48 rounded-xl border-2 flex flex-col items-center justify-between p-4 ${getCategoryColor(selectedElement.category)}`}>
-                  <div className="w-full flex justify-between text-sm opacity-80 font-mono">
-                    <span>{selectedElement.number}</span>
-                    <span>{selectedElement.atomic_mass}</span>
-                  </div>
-                  <div className="text-6xl font-bold">{selectedElement.symbol}</div>
-                  <div className="text-xl capitalize">{selectedElement.name}</div>
-                </div>
-                
-                <div className="mt-8 w-full space-y-4">
-                  <div>
-                    <div className="text-xs text-zinc-400 uppercase tracking-wider mb-1">Category & Block</div>
-                    <div className="capitalize text-sm font-medium">{selectedElement.category} ({selectedElement.block}-block)</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-zinc-400 uppercase tracking-wider mb-1">Electron Config</div>
-                    <div className="text-sm font-mono bg-black/30 p-2 rounded mb-1">{selectedElement.electron_configuration_semantic}</div>
-                    <div className="text-[10px] font-mono text-zinc-400 truncate" title={selectedElement.electron_configuration}>{selectedElement.electron_configuration}</div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-zinc-400" />
-                    <span className="text-sm">Shells: {selectedElement.shells.join(', ')}</span>
-                  </div>
-                  
-                  {selectedElement.bohr_model_image && (
-                    <div className="mt-4 pt-4 border-t border-zinc-700/50 flex flex-col items-center">
-                      <div className="text-xs text-zinc-400 uppercase tracking-wider mb-2 text-center">Bohr Model</div>
-                      <Image src={selectedElement.bohr_model_image} alt={`${selectedElement.name} Bohr Model`} width={128} height={128} unoptimized className="w-32 h-32 object-contain filter invert opacity-80" />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Main content area */}
-              <div className="p-8 md:w-2/3 relative">
-                <button 
-                  onClick={() => setSelectedElement(null)}
-                  className="absolute top-4 right-4 p-2 bg-zinc-800 hover:bg-zinc-700 rounded-full transition-colors"
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="element-dialog-title"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="bg-[#13161C] border border-white/15 rounded-md w-full max-w-5xl max-h-[90vh] md:h-[min(86vh,760px)] overflow-hidden text-[#F0F2F5] shadow-[0_24px_60px_rgba(0,0,0,0.75)] flex flex-col md:flex-row"
+                  data-lenis-prevent="true"
                 >
-                  <X className="w-5 h-5" />
-                </button>
+                  {/* Full-Height Left Instrument Sidebar */}
+                  <aside className="w-full md:w-[320px] shrink-0 bg-[#0E1116] border-b md:border-b-0 md:border-r border-white/10 p-6 flex flex-col gap-5 max-h-[42vh] md:max-h-none overflow-y-auto">
+                    {/* Element Plate */}
+                    <div
+                      className={`w-full rounded-md bg-[#13161C] border border-white/15 p-5 flex flex-col items-center justify-between gap-3 ${getSeriesTopAccent(
+                        selectedElement.category
+                      )}`}
+                    >
+                      <div className="w-full flex items-center justify-between text-xs text-[#949BA6] font-telemetry">
+                        <span>Z = {selectedElement.number}</span>
+                        <span>{selectedElement.atomic_mass.toFixed(4)} u</span>
+                      </div>
+                      <div className="font-display text-6xl font-normal text-[#F0F2F5] leading-none py-1">
+                        {selectedElement.symbol}
+                      </div>
+                      <div className="text-center">
+                        <div className="text-base font-medium capitalize text-[#F0F2F5]">
+                          {selectedElement.name}
+                        </div>
+                        <div className="text-[11px] font-mono capitalize text-[#949BA6] mt-0.5">
+                          {selectedElement.category}
+                        </div>
+                      </div>
+                    </div>
 
-                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-                  <Info className="w-6 h-6 text-blue-400" />
-                  Overview
-                </h2>
-                <p className="text-zinc-300 leading-relaxed text-sm md:text-base mb-8">
-                  {selectedElement.summary}
-                </p>
+                    {/* Group / Period / Block Architectural Grid */}
+                    <div className="grid grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-sm overflow-hidden shrink-0">
+                      <div className="bg-[#13161C] px-2.5 py-2 text-center">
+                        <div className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#949BA6]">
+                          Group
+                        </div>
+                        <div className="font-telemetry text-xs text-[#F0F2F5] mt-0.5">
+                          {selectedElement.group}
+                        </div>
+                      </div>
+                      <div className="bg-[#13161C] px-2.5 py-2 text-center">
+                        <div className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#949BA6]">
+                          Period
+                        </div>
+                        <div className="font-telemetry text-xs text-[#F0F2F5] mt-0.5">
+                          {selectedElement.period}
+                        </div>
+                      </div>
+                      <div className="bg-[#13161C] px-2.5 py-2 text-center">
+                        <div className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#949BA6]">
+                          Block
+                        </div>
+                        <div className="font-telemetry text-xs uppercase text-[#E2A03F] mt-0.5">
+                          {selectedElement.block}
+                        </div>
+                      </div>
+                    </div>
 
-                {selectedElement.image && (
-                  <div className="mb-8 w-full rounded-xl overflow-hidden border border-zinc-700/50 shadow-lg relative bg-black">
-                    <Image src={selectedElement.image.url} alt={selectedElement.image.title} width={600} height={200} unoptimized className="w-full h-48 object-cover opacity-70 hover:opacity-100 transition-opacity" />
-                    <div className="absolute bottom-0 w-full bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 text-xs text-zinc-300 flex justify-between items-end">
-                      <span className="truncate pr-4">{selectedElement.image.title}</span>
+                    {/* Electron Configuration */}
+                    <div className="space-y-2.5">
+                      <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#949BA6]">
+                        Electron Configuration
+                      </div>
+                      <div className="text-xs font-telemetry bg-[#0B0D10] border border-white/10 px-3 py-2 rounded-sm text-[#F0F2F5] break-words">
+                        {selectedElement.electron_configuration_semantic}
+                      </div>
+                      <div className="text-[11px] font-telemetry text-[#949BA6] leading-relaxed break-words">
+                        {selectedElement.electron_configuration}
+                      </div>
+                    </div>
+
+                    {/* Electron Shell Distribution */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#949BA6]">
+                        <span>Electron Shells</span>
+                        <span className="font-telemetry text-[#E2A03F]">
+                          {selectedElement.shells.length} Shells
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {selectedElement.shells.map((count, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2 py-1 rounded-sm bg-[#13161C] border border-white/10 text-xs font-telemetry text-[#F0F2F5]"
+                          >
+                            {count}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Precision SVG Bohr Shell Schematic */}
+                    <div className="mt-auto pt-4 border-t border-white/10">
+                      <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#949BA6] mb-3">
+                        <span>Bohr Shell Diagram</span>
+                        <span>Valence {selectedElement.shells[selectedElement.shells.length - 1]}</span>
+                      </div>
+                      <div className="rounded-md bg-[#0B0D10] border border-white/10 p-3">
+                        <BohrShellDiagram
+                          shells={selectedElement.shells}
+                          symbol={selectedElement.symbol}
+                        />
+                      </div>
+                    </div>
+                  </aside>
+
+                  {/* Right Independently Scrollable Content Pane */}
+                  <div className="flex-1 min-w-0 flex flex-col bg-[#13161C] overflow-hidden">
+                    {/* Pinned Header Bar */}
+                    <div className="px-6 md:px-8 py-5 border-b border-white/10 flex items-start justify-between gap-4 shrink-0 bg-[#13161C]">
+                      <div>
+                        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#949BA6] mb-1">
+                          Elemental Dossier · Z = {selectedElement.number}
+                        </div>
+                        <h2
+                          id="element-dialog-title"
+                          className="font-display text-3xl md:text-4xl font-normal text-[#F0F2F5] leading-tight"
+                        >
+                          {selectedElement.name}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedElement(null)}
+                        aria-label="Close element details"
+                        className="p-2 bg-[#0E1116] border border-white/10 hover:border-white/25 rounded-md text-[#949BA6] hover:text-[#F0F2F5] transition-colors cursor-pointer shrink-0"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    {/* Scrollable Dossier Content */}
+                    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-7">
+                      <p className="text-[#C8CDD5] leading-relaxed text-sm md:text-base">
+                        {selectedElement.summary}
+                      </p>
+
+                      {selectedElement.image && (
+                        <figure className="rounded-md overflow-hidden border border-white/10 bg-[#0B0D10] p-2">
+                          <div className="relative w-full h-48 md:h-52 overflow-hidden rounded-sm">
+                            <Image
+                              src={selectedElement.image.url}
+                              alt={selectedElement.image.title}
+                              width={720}
+                              height={320}
+                              unoptimized
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          {selectedElement.image.title && (
+                            <figcaption className="mt-2 px-1 text-[11px] font-mono text-[#949BA6] truncate">
+                              {selectedElement.image.title}
+                            </figcaption>
+                          )}
+                        </figure>
+                      )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-md overflow-hidden">
+                        {/* Physical Properties */}
+                        <div className="bg-[#0E1116] p-5">
+                          <h3 className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#E2A03F] mb-4">
+                            Physical Constants
+                          </h3>
+                          <ul className="space-y-2.5 text-sm">
+                            <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                              <span className="text-[#949BA6] shrink-0">Phase</span>
+                              <span className="capitalize font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.phase}
+                              </span>
+                            </li>
+                            {selectedElement.appearance && (
+                              <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                                <span className="text-[#949BA6] shrink-0">Appearance</span>
+                                <span
+                                  className="text-right capitalize text-[#F0F2F5] break-words"
+                                  title={selectedElement.appearance}
+                                >
+                                  {selectedElement.appearance}
+                                </span>
+                              </li>
+                            )}
+                            <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                              <span className="text-[#949BA6] shrink-0">Melting Point</span>
+                              <span className="font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.melt ? `${selectedElement.melt} K` : "Unknown"}
+                              </span>
+                            </li>
+                            <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                              <span className="text-[#949BA6] shrink-0">Boiling Point</span>
+                              <span className="font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.boil ? `${selectedElement.boil} K` : "Unknown"}
+                              </span>
+                            </li>
+                            <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                              <span className="text-[#949BA6] shrink-0">Density</span>
+                              <span className="font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.density ? `${selectedElement.density} g/cm³` : "Unknown"}
+                              </span>
+                            </li>
+                            <li className="flex justify-between gap-4 pb-0.5">
+                              <span className="text-[#949BA6] shrink-0">Molar Heat</span>
+                              <span className="font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.molar_heat
+                                  ? `${selectedElement.molar_heat} J/(mol·K)`
+                                  : "Unknown"}
+                              </span>
+                            </li>
+                          </ul>
+                        </div>
+
+                        {/* Chemical Properties */}
+                        <div className="bg-[#0E1116] p-5">
+                          <h3 className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#E2A03F] mb-4">
+                            Chemical Properties
+                          </h3>
+                          <ul className="space-y-2.5 text-sm">
+                            <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                              <span className="text-[#949BA6] shrink-0">Discovered By</span>
+                              <span
+                                className="text-right text-[#F0F2F5] break-words"
+                                title={selectedElement.discovered_by || "Unknown"}
+                              >
+                                {selectedElement.discovered_by || "Unknown"}
+                              </span>
+                            </li>
+                            {selectedElement.named_by && (
+                              <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                                <span className="text-[#949BA6] shrink-0">Named By</span>
+                                <span className="text-right text-[#F0F2F5] break-words">
+                                  {selectedElement.named_by}
+                                </span>
+                              </li>
+                            )}
+                            <li className="flex justify-between gap-4 border-b border-white/10 pb-1.5">
+                              <span className="text-[#949BA6] shrink-0">Electronegativity</span>
+                              <span className="font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.electronegativity_pauling || "N/A"}
+                              </span>
+                            </li>
+                            <li className="flex justify-between gap-4 pb-0.5">
+                              <span className="text-[#949BA6] shrink-0">Electron Affinity</span>
+                              <span className="font-telemetry text-[#F0F2F5] text-right">
+                                {selectedElement.electron_affinity
+                                  ? `${selectedElement.electron_affinity} kJ/mol`
+                                  : "N/A"}
+                              </span>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+
+                      {/* Ionization Energies */}
+                      {selectedElement.ionization_energies &&
+                        selectedElement.ionization_energies.length > 0 && (
+                          <div className="bg-[#0E1116] p-4 rounded-md border border-white/10">
+                            <h3 className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#949BA6] mb-3">
+                              Ionization Energies (kJ/mol)
+                            </h3>
+                            <div className="flex flex-wrap gap-2">
+                              {selectedElement.ionization_energies.slice(0, 6).map((energy, idx) => (
+                                <div
+                                  key={idx}
+                                  className="bg-[#13161C] px-2.5 py-1 rounded-sm text-xs font-telemetry border border-white/10 text-[#F0F2F5]"
+                                >
+                                  {idx + 1}
+                                  {["st", "nd", "rd"][idx] || "th"}: {Math.round(energy)}
+                                </div>
+                              ))}
+                              {selectedElement.ionization_energies.length > 6 && (
+                                <div className="px-2 py-1 text-xs font-telemetry text-[#949BA6]">
+                                  +{selectedElement.ionization_energies.length - 6} more
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                      {selectedElement.source && (
+                        <div className="pt-2 border-t border-white/10 flex justify-end">
+                          <a
+                            href={selectedElement.source}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#E2A03F] hover:text-[#ebb25a] underline underline-offset-4 decoration-[#E2A03F]/40"
+                          >
+                            <span>Reference Specification</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Physical Properties */}
-                  <div className="bg-zinc-800/50 p-4 rounded-xl border border-zinc-700/50">
-                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-orange-400">
-                      <Flame className="w-5 h-5" /> Physical
-                    </h3>
-                    <ul className="space-y-3 text-sm">
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Phase</span>
-                        <span className="capitalize">{selectedElement.phase}</span>
-                      </li>
-                      {selectedElement.appearance && (
-                        <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                          <span className="text-zinc-400">Appearance</span>
-                          <span className="text-right ml-4 capitalize truncate" title={selectedElement.appearance}>{selectedElement.appearance}</span>
-                        </li>
-                      )}
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Melting Point</span>
-                        <span>{selectedElement.melt ? `${selectedElement.melt} K` : 'Unknown'}</span>
-                      </li>
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Boiling Point</span>
-                        <span>{selectedElement.boil ? `${selectedElement.boil} K` : 'Unknown'}</span>
-                      </li>
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Density</span>
-                        <span>{selectedElement.density ? `${selectedElement.density} g/cm³` : 'Unknown'}</span>
-                      </li>
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Molar Heat</span>
-                        <span>{selectedElement.molar_heat ? `${selectedElement.molar_heat} J/(mol·K)` : 'Unknown'}</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  {/* Chemical Properties */}
-                  <div className="bg-zinc-800/50 p-4 rounded-xl border border-zinc-700/50">
-                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-teal-400">
-                      <Zap className="w-5 h-5" /> Chemical
-                    </h3>
-                    <ul className="space-y-3 text-sm">
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Discovered By</span>
-                        <span className="text-right truncate ml-4" title={selectedElement.discovered_by || 'Unknown'}>{selectedElement.discovered_by || 'Unknown'}</span>
-                      </li>
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Electronegativity</span>
-                        <span>{selectedElement.electronegativity_pauling || 'N/A'}</span>
-                      </li>
-                      <li className="flex justify-between border-b border-zinc-700/50 pb-1">
-                        <span className="text-zinc-400">Electron Affinity</span>
-                        <span>{selectedElement.electron_affinity ? `${selectedElement.electron_affinity} kJ/mol` : 'N/A'}</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Ionization Energies */}
-                {selectedElement.ionization_energies && selectedElement.ionization_energies.length > 0 && (
-                  <div className="mt-6 bg-zinc-800/50 p-4 rounded-xl border border-zinc-700/50">
-                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-yellow-400">
-                      <Zap className="w-5 h-5" /> Ionization Energies (kJ/mol)
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedElement.ionization_energies.slice(0, 5).map((energy, idx) => (
-                        <div key={idx} className="bg-zinc-900 px-3 py-1 rounded text-xs border border-zinc-700">
-                          {idx + 1}{['st','nd','rd','th','th'][idx]}: {Math.round(energy)}
-                        </div>
-                      ))}
-                      {selectedElement.ionization_energies.length > 5 && (
-                        <div className="px-3 py-1 text-xs text-zinc-500">
-                          + {selectedElement.ionization_energies.length - 5} more
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-        </AnimatePresence>,
-        document.body
-      )}
     </div>
   );
 }

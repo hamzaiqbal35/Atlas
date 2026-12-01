@@ -365,3 +365,41 @@ export const fallbackBodies: Record<string, SolarSystemBody> = {
 };
 
 fallbackBodies.luna = fallbackBodies.moon;
+
+import { MOONS_CATALOG } from "@/data/moonsCatalog";
+
+for (const moon of MOONS_CATALOG) {
+  const entry = {
+    id: moon.apiId,
+    name: moon.name,
+    englishName: moon.englishName,
+    isPlanet: false,
+    moons: null,
+    semimajorAxis: moon.telemetry.semimajorAxis,
+    perihelion: moon.telemetry.perihelion,
+    aphelion: moon.telemetry.aphelion,
+    eccentricity: moon.telemetry.eccentricity,
+    inclination: moon.telemetry.inclination,
+    mass: moon.telemetry.mass,
+    vol: moon.telemetry.vol,
+    density: moon.telemetry.density,
+    gravity: moon.telemetry.gravity,
+    escape: moon.telemetry.escape,
+    meanRadius: moon.telemetry.meanRadius,
+    equaRadius: moon.telemetry.equaRadius,
+    polarRadius: moon.telemetry.polarRadius,
+    sideralOrbit: moon.telemetry.sideralOrbit,
+    sideralRotation: moon.telemetry.sideralRotation,
+    discoveredBy: moon.telemetry.discoveredBy,
+    discoveryDate: moon.telemetry.discoveryDate,
+    alternativeName: "",
+    axialTilt: moon.telemetry.axialTilt,
+    avgTemp: moon.telemetry.avgTemp,
+  };
+  if (!fallbackBodies[moon.id]) {
+    fallbackBodies[moon.id] = entry;
+  }
+  if (!fallbackBodies[moon.apiId]) {
+    fallbackBodies[moon.apiId] = entry;
+  }
+}

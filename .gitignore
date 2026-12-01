@@ -52,3 +52,9 @@ PAGE_TEMPLATE.md
 testsprite_tests/
 testsprite_tests/tmp/
 testsprite_tests/tmp/config.json
+
+# Local scratch & unused asset folders
+.scratch/
+scratch/
+atlas-temp/
+image/

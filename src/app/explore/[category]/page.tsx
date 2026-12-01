@@ -1,5 +1,6 @@
 import { getAllDocuments } from "@/lib/mdx";
 import { getCategoryBySlug, CATEGORIES } from "@/lib/categories";
+import { CATEGORY_MEDIA } from "@/lib/mediaRegistry";
 import { notFound } from "next/navigation";
 import CategoryIndexClient, { SerializedDoc } from "./CategoryIndexClient";
 
@@ -55,6 +56,7 @@ export default async function CategoryIndexPage({
   });
 
   const iconName = categoryMeta.icon?.displayName || categoryMeta.icon?.name || 'Globe';
+  const categoryMedia = CATEGORY_MEDIA[categoryMeta.slug] || null;
 
   return (
     <CategoryIndexClient 
@@ -67,6 +69,7 @@ export default async function CategoryIndexPage({
       totalCategories={CATEGORIES.length}
       subcategories={categoryMeta.subcategories || []}
       docs={serializedDocs}
+      categoryMedia={categoryMedia}
     />
   );
 }

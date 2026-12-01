@@ -6,6 +6,7 @@ import StaggeredMenu from "./StaggeredMenu";
 export function GlobalNavigation() {
   const menuItems = [
     { label: "Home", link: "/", exact: true },
+    { label: "Moons", link: "/moons", exact: true },
     { label: "The Atlas", link: "/explore", exact: true },
     { 
       label: "Search", 
@@ -32,11 +33,11 @@ export function GlobalNavigation() {
       items={menuItems}
       displaySocials={false}
       displayItemNumbering={false}
-      menuButtonColor="#ffffff"
-      openMenuButtonColor="#ffffff"
+      menuButtonColor="#F0F2F5"
+      openMenuButtonColor="#F0F2F5"
       changeMenuColorOnOpen={false}
-      colors={["#0a0a0a", "#1a1a1a"]} // Dark space theme
-      accentColor="#3b82f6" // Primary blue accent
+      colors={["#0E1116", "#13161C"]}
+      accentColor="#E2A03F"
       isFixed={true}
     />
   );
